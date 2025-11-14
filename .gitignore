@@ -1,0 +1,23 @@
+# Capture files
+captures/
+*.pcap
+*.pcapng
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.pdf
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Temporary files
+*.tmp
+*.bak
+*~
+
+# OS files
+.DS_Store
+Thumbs.db

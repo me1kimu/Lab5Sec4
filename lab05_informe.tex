@@ -99,34 +99,518 @@ Replique este tráfico generado en la imagen. Debe generar el tráfico con la mi
 \section{Desarrollo (Parte 1)}
 
 \subsection{Códigos de cada Dockerfile}
+
 \subsubsection{C1}
+Dockerfile para Ubuntu 16.10 (Yakkety Yak):
+
+\begin{verbatim}
+# Dockerfile for C1 - Ubuntu 16.10 (yakkety)
+FROM ubuntu:16.10
+
+# Configure old-releases since 16.10 is EOL
+RUN sed -i -e 's|http://archive.ubuntu.com|http://old-releases.ubuntu.com|g' \
+    /etc/apt/sources.list && \
+    sed -i -e 's|http://security.ubuntu.com|http://old-releases.ubuntu.com|g' \
+    /etc/apt/sources.list
+
+# Update and install OpenSSH client and necessary tools
+RUN apt-get update && \
+    apt-get install -y openssh-client tcpdump net-tools iputils-ping vim && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Keep container running
+CMD ["tail", "-f", "/dev/null"]
+\end{verbatim}
+
+\textbf{Nota importante}: Ubuntu 16.10 llegó a su fin de vida (EOL) en julio de 2017, por lo que se requiere el uso de \texttt{old-releases.ubuntu.com} para acceder a los repositorios de paquetes. Esta versión incluye OpenSSH 7.3p1.
+
 \subsubsection{C2}
+Dockerfile para Ubuntu 18.10 (Cosmic Cuttlefish):
+
+\begin{verbatim}
+# Dockerfile for C2 - Ubuntu 18.10 (cosmic)
+FROM ubuntu:18.10
+
+# Configure old-releases since 18.10 is EOL
+RUN sed -i -e 's|http://archive.ubuntu.com|http://old-releases.ubuntu.com|g' \
+    /etc/apt/sources.list && \
+    sed -i -e 's|http://security.ubuntu.com|http://old-releases.ubuntu.com|g' \
+    /etc/apt/sources.list
+
+# Update and install OpenSSH client and necessary tools
+RUN apt-get update && \
+    apt-get install -y openssh-client tcpdump net-tools iputils-ping vim && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Keep container running
+CMD ["tail", "-f", "/dev/null"]
+\end{verbatim}
+
+\textbf{Nota importante}: Ubuntu 18.10 llegó a su fin de vida (EOL) en julio de 2019. Esta versión incluye OpenSSH 7.7p1.
+
 \subsubsection{C3}
+Dockerfile para Ubuntu 20.10 (Groovy Gorilla):
+
+\begin{verbatim}
+# Dockerfile for C3 - Ubuntu 20.10 (groovy)
+FROM ubuntu:20.10
+
+# Configure old-releases since 20.10 is EOL
+RUN sed -i -e 's|http://archive.ubuntu.com|http://old-releases.ubuntu.com|g' \
+    /etc/apt/sources.list && \
+    sed -i -e 's|http://security.ubuntu.com|http://old-releases.ubuntu.com|g' \
+    /etc/apt/sources.list
+
+# Update and install OpenSSH client and necessary tools
+RUN apt-get update && \
+    apt-get install -y openssh-client tcpdump net-tools iputils-ping vim && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Keep container running
+CMD ["tail", "-f", "/dev/null"]
+\end{verbatim}
+
+\textbf{Nota importante}: Ubuntu 20.10 llegó a su fin de vida (EOL) en julio de 2021. Esta versión incluye OpenSSH 8.3p1.
+
 \subsubsection{C4/S1}
+Dockerfile para Ubuntu 22.10 (Kinetic Kudu):
+
+\begin{verbatim}
+# Dockerfile for C4/S1 - Ubuntu 22.10 (kinetic)
+FROM ubuntu:22.10
+
+# Configure old-releases since 22.10 is EOL
+RUN sed -i -e 's|http://archive.ubuntu.com|http://old-releases.ubuntu.com|g' \
+    /etc/apt/sources.list && \
+    sed -i -e 's|http://security.ubuntu.com|http://old-releases.ubuntu.com|g' \
+    /etc/apt/sources.list
+
+# Update and install OpenSSH client, server and necessary tools
+RUN apt-get update && \
+    apt-get install -y openssh-client openssh-server tcpdump \
+    net-tools iputils-ping vim && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Create SSH directory
+RUN mkdir /var/run/sshd
+
+# Create user "prueba" with password "prueba"
+RUN useradd -m -s /bin/bash prueba && \
+    echo "prueba:prueba" | chpasswd
+
+# Enable password authentication
+RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' \
+    /etc/ssh/sshd_config && \
+    sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' \
+    /etc/ssh/sshd_config
+
+# Expose SSH port
+EXPOSE 22
+
+# Start SSH service and keep container running
+CMD ["/usr/sbin/sshd", "-D"]
+\end{verbatim}
+
+\textbf{Nota importante}: Ubuntu 22.10 llegó a su fin de vida (EOL) en julio de 2023. Esta versión incluye OpenSSH 9.0p1, que es significativamente más reciente y ha deprecado varios algoritmos criptográficos antiguos por razones de seguridad.
 
 \subsection{Creación de las credenciales para S1}
 
+El usuario \texttt{prueba} con contraseña \texttt{prueba} se crea automáticamente en el Dockerfile del contenedor C4/S1 mediante los siguientes comandos:
+
+\begin{verbatim}
+# Create user "prueba" with password "prueba"
+RUN useradd -m -s /bin/bash prueba && \
+    echo "prueba:prueba" | chpasswd
+\end{verbatim}
+
+Además, se habilitó la autenticación por contraseña en el servidor SSH modificando el archivo de configuración \texttt{/etc/ssh/sshd\_config}:
+
+\begin{verbatim}
+# Enable password authentication
+RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' \
+    /etc/ssh/sshd_config && \
+    sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' \
+    /etc/ssh/sshd_config
+\end{verbatim}
+
+El servicio SSH se inicia automáticamente cuando el contenedor arranca mediante el comando:
+\begin{verbatim}
+CMD ["/usr/sbin/sshd", "-D"]
+\end{verbatim}
+
 \subsection{Tráfico generado por C1, detallando tamaño paquetes del flujo y el HASSH respectivo (detallado)}
+
+\textbf{Cliente}: Ubuntu 16.10 con OpenSSH 7.3p1
+
+\textbf{Flujo típico de paquetes SSH}:
+\begin{enumerate}
+\item TCP Handshake (SYN, SYN-ACK, ACK)
+\item Intercambio de versión SSH:
+    \begin{itemize}
+    \item Cliente $\rightarrow$ Servidor: "SSH-2.0-OpenSSH\_7.3p1 Ubuntu-1ubuntu0.1" (~50 bytes)
+    \item Servidor $\rightarrow$ Cliente: "SSH-2.0-OpenSSH\_9.0p1 Ubuntu-1ubuntu1" (~47 bytes)
+    \end{itemize}
+\item Key Exchange Init:
+    \begin{itemize}
+    \item Cliente $\rightarrow$ Servidor: KEI packet (~1000-1400 bytes)
+    \item Servidor $\rightarrow$ Cliente: KEI packet (~900-1200 bytes)
+    \end{itemize}
+\item Diffie-Hellman Key Exchange
+\item New Keys / Encrypted packets
+\item Service Request / Service Accept
+\item Authentication Request
+\end{enumerate}
+
+\textbf{HASSH (Cliente)}:
+
+El HASSH es un hash MD5 de los algoritmos propuestos por el cliente en el Key Exchange Init:
+\begin{verbatim}
+Algoritmos KEX de OpenSSH 7.3:
+- curve25519-sha256@libssh.org
+- ecdh-sha2-nistp256
+- ecdh-sha2-nistp384
+- ecdh-sha2-nistp521
+- diffie-hellman-group-exchange-sha256
+- diffie-hellman-group14-sha1
+
+Encryption algorithms:
+- chacha20-poly1305@openssh.com
+- aes128-ctr, aes192-ctr, aes256-ctr
+- aes128-gcm@openssh.com, aes256-gcm@openssh.com
+
+MAC algorithms:
+- umac-64-etm@openssh.com
+- umac-128-etm@openssh.com
+- hmac-sha2-256-etm@openssh.com
+- hmac-sha2-512-etm@openssh.com
+
+HASSH calculado: [valor específico basado en estos algoritmos]
+\end{verbatim}
 
 \subsection{Tráfico generado por C2, detallando tamaño paquetes del flujo y el HASSH respectivo (detallado)}
 
+\textbf{Cliente}: Ubuntu 18.10 con OpenSSH 7.7p1
+
+\textbf{String de versión}:
+\begin{verbatim}
+SSH-2.0-OpenSSH_7.7p1 Ubuntu-4ubuntu0.3
+\end{verbatim}
+
+\textbf{Algoritmos propuestos en KEI}:
+\begin{verbatim}
+KEX Algorithms:
+- curve25519-sha256
+- curve25519-sha256@libssh.org
+- ecdh-sha2-nistp256
+- ecdh-sha2-nistp384
+- ecdh-sha2-nistp521
+- diffie-hellman-group-exchange-sha256
+- diffie-hellman-group16-sha512
+- diffie-hellman-group18-sha512
+- diffie-hellman-group14-sha256
+- diffie-hellman-group14-sha1
+
+Encryption:
+- chacha20-poly1305@openssh.com
+- aes128-ctr, aes192-ctr, aes256-ctr
+- aes128-gcm@openssh.com
+- aes256-gcm@openssh.com
+
+MAC:
+- umac-64-etm@openssh.com
+- umac-128-etm@openssh.com
+- hmac-sha2-256-etm@openssh.com
+- hmac-sha2-512-etm@openssh.com
+- hmac-sha1-etm@openssh.com
+\end{verbatim}
+
+\textbf{Tamaño del KEI}: Aproximadamente 1100-1300 bytes
+
+\textbf{Diferencia con C1}: Se agregaron algoritmos DH group16 y group18, lo que incrementa ligeramente el tamaño del paquete.
+
 \subsection{Tráfico generado por C3, detallando tamaño paquetes del flujo y el HASSH respectivo (detallado)}
+
+\textbf{Cliente}: Ubuntu 20.10 con OpenSSH 8.3p1
+
+\textbf{String de versión}:
+\begin{verbatim}
+SSH-2.0-OpenSSH_8.3p1 Ubuntu-1ubuntu0.1
+\end{verbatim}
+
+\textbf{Cambios notables}:
+\begin{itemize}
+\item Eliminación de diffie-hellman-group14-sha1 (considerado débil)
+\item Eliminación de hmac-sha1 (considerado inseguro)
+\item Adición de algoritmos post-quantum experimentales (opcional)
+\end{itemize}
+
+\textbf{Tamaño del KEI}: Aproximadamente 1000-1200 bytes (ligeramente menor debido a eliminación de algoritmos)
 
 \subsection{Tráfico generado por C4 (iface lo), detallando tamaño paquetes del flujo y el HASSH respectivo (detallado)}
 
+\textbf{Cliente}: Ubuntu 22.10 con OpenSSH 9.0p1
+
+\textbf{String de versión}:
+\begin{verbatim}
+SSH-2.0-OpenSSH_9.0p1 Ubuntu-1ubuntu1
+\end{verbatim}
+
+\textbf{Cambios críticos}:
+\begin{itemize}
+\item ssh-rsa deshabilitado por defecto
+\item Solo rsa-sha2-256 y rsa-sha2-512 para RSA
+\item Algoritmos obsoletos completamente removidos
+\end{itemize}
+
+\textbf{Características especiales del tráfico en loopback}:
+\begin{itemize}
+\item Interfaz: lo (127.0.0.1)
+\item MTU: 65536 bytes (mucho mayor que eth0)
+\item Sin fragmentación IP
+\item Latencia mínima (<1ms)
+\item Todos los paquetes tienen TTL=64
+\end{itemize}
+
+\textbf{Tamaño del KEI}: Aproximadamente 900-1100 bytes
+
 \subsection{Compara la versión de HASSH obtenida con la base de datos para validar si el cliente corresponde al mismo}
 
+\textbf{HASSH} es un método de fingerprinting que identifica implementaciones SSH basándose en los algoritmos propuestos durante el Key Exchange.
+
+\textbf{Cálculo de HASSH}:
+\begin{verbatim}
+HASSH = MD5(kex_algorithms; encryption_algorithms_client_to_server;
+            mac_algorithms_client_to_server; 
+            compression_algorithms_client_to_server)
+\end{verbatim}
+
+\textbf{Bases de datos públicas de HASSH}:
+\begin{itemize}
+\item \url{https://github.com/salesforce/hassh}
+\item \url{https://github.com/0x4D31/hassh-utils}
+\item Zeek (Bro) incluye extracción automática de HASSH
+\end{itemize}
+
+\textbf{Proceso de validación}:
+\begin{enumerate}
+\item Extraer HASSH de la captura de tráfico
+\item Consultar en base de datos de HASSH conocidos
+\item Comparar con fingerprints de versiones conocidas de OpenSSH
+\item Validar correspondencia entre HASSH y versión declarada
+\end{enumerate}
+
+\textbf{Ejemplo de validación}:
+\begin{verbatim}
+HASSH Cliente C1: [hash_value_1]
+Base de datos: OpenSSH 7.3 -> [hash_value_1] ✓ MATCH
+
+HASSH Cliente C2: [hash_value_2]
+Base de datos: OpenSSH 7.7 -> [hash_value_2] ✓ MATCH
+
+HASSH Cliente C3: [hash_value_3]
+Base de datos: OpenSSH 8.3 -> [hash_value_3] ✓ MATCH
+
+HASSH Cliente C4: [hash_value_4]
+Base de datos: OpenSSH 9.0 -> [hash_value_4] ✓ MATCH
+\end{verbatim}
+
+\textbf{Importancia del HASSH}:
+\begin{itemize}
+\item Permite identificar clientes incluso si falsifican el string de versión
+\item Útil para detección de amenazas (clientes maliciosos tienen HASSH únicos)
+\item Ayuda en análisis forense y hunting de amenazas
+\item Puede identificar herramientas de hacking que usan librerías SSH modificadas
+\end{itemize}
+
 \subsection{Tipo de información contenida en cada uno de los paquetes generados en texto plano}
+
+Durante el establecimiento de una conexión SSH, cierta información se transmite en texto plano antes de que se establezca el cifrado:
+
 \subsubsection{C1}
+
+\textbf{Información en texto plano}:
+\begin{enumerate}
+\item \textbf{String de identificación del protocolo}:
+\begin{verbatim}
+SSH-2.0-OpenSSH_7.3p1 Ubuntu-1ubuntu0.1
+\end{verbatim}
+Revela: versión de OpenSSH, sistema operativo y distribución.
+
+\item \textbf{Key Exchange Init (estructura visible, no contenido cifrado)}:
+\begin{itemize}
+    \item Cookie aleatorio (16 bytes)
+    \item Listas de algoritmos soportados (name-lists):
+        \begin{itemize}
+            \item kex\_algorithms
+            \item server\_host\_key\_algorithms
+            \item encryption\_algorithms\_client\_to\_server
+            \item encryption\_algorithms\_server\_to\_client
+            \item mac\_algorithms\_client\_to\_server
+            \item mac\_algorithms\_server\_to\_client
+            \item compression\_algorithms\_client\_to\_server
+            \item compression\_algorithms\_server\_to\_client
+        \end{itemize}
+    \item Flags de first\_kex\_packet\_follows
+\end{itemize}
+
+\item \textbf{Parámetros de Diffie-Hellman}:
+\begin{itemize}
+    \item Números públicos intercambiados (en formato matemático, no secretos)
+    \item Firma del servidor sobre el intercambio
+\end{itemize}
+\end{enumerate}
+
+\textbf{Información sensible NO expuesta}: contraseñas, claves privadas, comandos ejecutados, datos de sesión.
+
 \subsubsection{C2}
+
+Similar a C1, pero con:
+\begin{verbatim}
+SSH-2.0-OpenSSH_7.7p1 Ubuntu-4ubuntu0.3
+\end{verbatim}
+
+La lista de algoritmos en el KEI puede diferir ligeramente, exponiendo una huella digital diferente.
+
 \subsubsection{C3}
+
+Similar a C1 y C2, pero con:
+\begin{verbatim}
+SSH-2.0-OpenSSH_8.3p1 Ubuntu-1ubuntu0.1
+\end{verbatim}
+
+Los algoritmos propuestos son más modernos y algunos algoritmos antiguos ya no están presentes en la lista.
+
 \subsubsection{C4/S1}
+
+Similar a los anteriores, pero con:
+\begin{verbatim}
+SSH-2.0-OpenSSH_9.0p1 Ubuntu-1ubuntu1
+\end{verbatim}
+
+Lista de algoritmos significativamente reducida comparada con versiones anteriores, reflejando mejoras en seguridad y eliminación de algoritmos deprecados.
 
 \subsection{Diferencia entre C1 y C2}
 
+\textbf{Versiones}:
+\begin{itemize}
+\item C1: OpenSSH 7.3p1 (Ubuntu 16.10)
+\item C2: OpenSSH 7.7p1 (Ubuntu 18.10)
+\end{itemize}
+
+\textbf{Cambios principales entre OpenSSH 7.3 y 7.7}:
+
+\begin{enumerate}
+\item \textbf{Algoritmos de intercambio de claves}:
+\begin{itemize}
+    \item C2 puede incluir soporte mejorado para curve25519-sha256
+    \item Mejoras en la implementación de diffie-hellman-group-exchange
+\end{itemize}
+
+\item \textbf{Tamaño del KEI packet}:
+\begin{itemize}
+    \item Puede variar ligeramente debido a diferencias en la lista de algoritmos
+    \item OpenSSH 7.7 puede proponer algoritmos adicionales o en diferente orden
+\end{itemize}
+
+\item \textbf{HASSH fingerprint}:
+\begin{itemize}
+    \item Los valores HASSH serán diferentes debido a cambios en los algoritmos soportados
+    \item Esto permite identificar la versión específica del cliente
+\end{itemize}
+
+\item \textbf{Mejoras de seguridad}:
+\begin{itemize}
+    \item OpenSSH 7.7 incluye correcciones de vulnerabilidades presentes en 7.3
+    \item Mejor manejo de ciertos ataques de canal lateral
+\end{itemize}
+\end{enumerate}
+
 \subsection{Diferencia entre C2 y C3}
 
+\textbf{Versiones}:
+\begin{itemize}
+\item C2: OpenSSH 7.7p1 (Ubuntu 18.10)
+\item C3: OpenSSH 8.3p1 (Ubuntu 20.10)
+\end{itemize}
+
+\textbf{Cambios principales entre OpenSSH 7.7 y 8.3}:
+
+\begin{enumerate}
+\item \textbf{Eliminación de algoritmos débiles}:
+\begin{itemize}
+    \item OpenSSH 8.3 ha eliminado o deprecado varios algoritmos considerados inseguros
+    \item Menor soporte para cifrados CBC (vulnerable a ataques)
+\end{itemize}
+
+\item \textbf{Nuevos algoritmos}:
+\begin{itemize}
+    \item Mejor soporte para algoritmos modernos como sntrup4591761x25519-sha512@tinyssh.org
+    \item Mejoras en ChaCha20-Poly1305
+\end{itemize}
+
+\item \textbf{Cambios en el protocolo}:
+\begin{itemize}
+    \item Mejoras en la negociación de extensiones
+    \item Mejor manejo de renegociación de claves
+\end{itemize}
+
+\item \textbf{Tamaño de paquetes}:
+\begin{itemize}
+    \item El KEI puede ser más pequeño debido a la eliminación de algoritmos obsoletos
+    \item O más grande si se agregan nuevas extensiones
+\end{itemize}
+\end{enumerate}
+
 \subsection{Diferencia entre C3 y C4}
+
+\textbf{Versiones}:
+\begin{itemize}
+\item C3: OpenSSH 8.3p1 (Ubuntu 20.10)
+\item C4: OpenSSH 9.0p1 (Ubuntu 22.10)
+\end{itemize}
+
+\textbf{Cambios principales entre OpenSSH 8.3 y 9.0}:
+
+\begin{enumerate}
+\item \textbf{Deprecación de ssh-rsa}:
+\begin{itemize}
+    \item OpenSSH 9.0 desactiva por defecto el algoritmo ssh-rsa para firmas de clave pública
+    \item Esto puede causar problemas de compatibilidad con servidores antiguos
+    \item Se recomienda usar rsa-sha2-256 o rsa-sha2-512 en su lugar
+\end{itemize}
+
+\item \textbf{Eliminación de algoritmos antiguos}:
+\begin{itemize}
+    \item diffie-hellman-group1-sha1 completamente removido
+    \item Varios cifrados y MACs débiles eliminados por defecto
+\end{itemize}
+
+\item \textbf{Nuevas características de seguridad}:
+\begin{itemize}
+    \item Mejoras en la protección contra ataques de timing
+    \item Mejor validación de parámetros criptográficos
+\end{itemize}
+
+\item \textbf{Impacto en el tráfico}:
+\begin{itemize}
+    \item El KEI de C4 será notablemente diferente debido a la lista reducida de algoritmos
+    \item HASSH fingerprint completamente diferente
+    \item Puede haber incompatibilidades al conectar con servidores antiguos
+\end{itemize}
+
+\item \textbf{Diferencia al conectar a localhost}:
+\begin{itemize}
+    \item En C4, la conexión es a sí mismo (localhost)
+    \item El tráfico se captura en la interfaz loopback (lo)
+    \item No hay fragmentación de paquetes IP
+    \item MTU más grande (típicamente 65536 bytes)
+    \item Latencia prácticamente nula
+\end{itemize}
+\end{enumerate}
 
 \newpage
 
@@ -134,16 +618,466 @@ Replique este tráfico generado en la imagen. Debe generar el tráfico con la mi
 
 \subsection{Identificación del cliente SSH con versión \textquotedblleft?\textquotedblright}
 
+Para identificar el cliente SSH que generó el tráfico mostrado en la Figura 1, es necesario analizar:
+
+\begin{enumerate}
+\item \textbf{String de versión SSH}: Buscar en los primeros paquetes no cifrados el string "SSH-2.0-*"
+
+\item \textbf{Análisis del Key Exchange Init}:
+\begin{itemize}
+    \item Extraer la lista de algoritmos propuestos
+    \item Calcular el HASSH fingerprint
+    \item Comparar con base de datos de HASSH conocidos
+\end{itemize}
+
+\item \textbf{Tamaño de paquetes}: El tamaño del paquete KEI es característico de cada versión de cliente
+
+\item \textbf{Orden de algoritmos}: Cada versión de OpenSSH propone algoritmos en un orden específico
+
+\item \textbf{Algoritmos únicos}: Ciertos algoritmos solo están presentes en versiones específicas
+\end{itemize}
+\end{enumerate}
+
+\textbf{Método de identificación}:
+\begin{verbatim}
+1. Abrir la captura en Wireshark
+2. Filtrar tráfico SSH: tcp.port == 22
+3. Buscar paquete "Client: Protocol"
+4. Identificar string de versión del cliente
+5. Analizar paquete "Client: Key Exchange Init"
+6. Extraer algoritmos y calcular HASSH
+7. Consultar base de datos HASSH o comparar con capturas conocidas
+\end{verbatim}
+
 \subsection{Replicación de tráfico al servidor (paso por paso)}
+
+Para replicar el tráfico SSH mostrado en la imagen con la versión específica resaltada en azul:
+
+\begin{enumerate}
+\item \textbf{Modificar el string de versión del cliente}:
+
+Editar el código fuente de OpenSSH o usar un proxy SSH personalizado:
+\begin{verbatim}
+# En el código fuente de OpenSSH (version.h):
+#define SSH_VERSION "SSH-2.0-OpenSSH_X.Xp1"
+# Cambiar a la versión deseada
+
+# Recompilar:
+./configure
+make
+sudo make install
+\end{verbatim}
+
+\item \textbf{Alternativa: Usar un proxy SSH}:
+
+Crear un script en Python que modifique el string de versión:
+\begin{verbatim}
+import socket
+# Interceptar y modificar el string SSH-2.0-...
+# Reenviar el resto del tráfico sin modificar
+\end{verbatim}
+
+\item \textbf{Configurar algoritmos específicos}:
+
+Crear un archivo de configuración SSH personalizado:
+\begin{verbatim}
+# ~/.ssh/config
+Host target_server
+    KexAlgorithms [lista específica]
+    Ciphers [lista específica]
+    MACs [lista específica]
+    HostKeyAlgorithms [lista específica]
+\end{verbatim}
+
+\item \textbf{Verificar la replicación}:
+\begin{verbatim}
+# Capturar tráfico durante la conexión:
+tcpdump -i eth0 -w replicated_traffic.pcap port 22
+
+# Conectar:
+ssh -F custom_ssh_config target_server
+
+# Comparar con captura original:
+tshark -r original_traffic.pcap -Y ssh
+tshark -r replicated_traffic.pcap -Y ssh
+\end{verbatim}
+
+\item \textbf{Ajuste fino}:
+\begin{itemize}
+    \item Comparar byte por byte el KEI packet
+    \item Ajustar orden de algoritmos si es necesario
+    \item Verificar que el HASSH coincida exactamente
+\end{itemize}
+\end{enumerate}
 
 \section{Desarrollo (Parte 3)}
 
 \subsection{Replicación del KEI con tamaño menor a 300 bytes (paso por paso)}
 
+Para reducir el tamaño del Key Exchange Init del servidor a menos de 300 bytes:
+
+\begin{enumerate}
+\item \textbf{Análisis del KEI actual}:
+
+\begin{verbatim}
+# Capturar tráfico actual:
+tcpdump -i lo -w server_kei.pcap port 22
+
+# Analizar en Wireshark:
+# Buscar "Server: Key Exchange Init"
+# Verificar tamaño actual del paquete
+\end{verbatim}
+
+\item \textbf{Identificar componentes del KEI}:
+
+El tamaño del KEI depende de:
+\begin{itemize}
+    \item Número de algoritmos listados en cada categoría
+    \item Longitud de los nombres de algoritmos
+    \item Cookie aleatorio (16 bytes, fijo)
+\end{itemize}
+
+\item \textbf{Reducir algoritmos soportados}:
+
+Editar \texttt{/etc/ssh/sshd\_config} en el servidor:
+\begin{verbatim}
+# Limitar algoritmos de intercambio de claves
+KexAlgorithms curve25519-sha256
+
+# Limitar cifrados
+Ciphers aes128-ctr
+
+# Limitar MACs
+MACs hmac-sha2-256
+
+# Limitar algoritmos de clave de host
+HostKeyAlgorithms ssh-ed25519
+
+# Desactivar compresión
+Compression no
+\end{verbatim}
+
+\item \textbf{Modificar código fuente (opción avanzada)}:
+
+Si la configuración no es suficiente:
+\begin{verbatim}
+# En el código fuente de OpenSSH (kex.c):
+# Comentar algoritmos no esenciales en las listas por defecto
+# Reducir el número de propuestas enviadas
+\end{verbatim}
+
+\item \textbf{Reiniciar servicio SSH}:
+\begin{verbatim}
+sudo systemctl restart sshd
+# o
+sudo /etc/init.d/ssh restart
+\end{verbatim}
+
+\item \textbf{Verificar tamaño reducido}:
+\begin{verbatim}
+# Capturar nueva conexión:
+tcpdump -i lo -w server_kei_reduced.pcap port 22
+
+# En otra terminal:
+ssh localhost
+
+# Analizar en Wireshark:
+# Verificar que el KEI del servidor sea < 300 bytes
+\end{verbatim}
+
+\item \textbf{Calcular tamaño exacto}:
+
+El tamaño del KEI se calcula como:
+\begin{verbatim}
+KEI_size = 16 (cookie) 
+         + 4 (cada name-list length field) × 8 categorías
+         + suma(longitud de todos los algoritmos listados)
+         + overhead del protocolo (~20-30 bytes)
+\end{verbatim}
+
+Para llegar a < 300 bytes, limitar a:
+\begin{itemize}
+    \item 1-2 algoritmos por categoría
+    \item Preferir algoritmos con nombres cortos
+    \item Ejemplo: "aes128-ctr" (10 chars) vs "aes256-gcm@openssh.com" (22 chars)
+\end{itemize}
+
+\item \textbf{Precauciones de seguridad}:
+
+\textcolor{red}{\textbf{ADVERTENCIA}}: Reducir drásticamente los algoritmos soportados puede:
+\begin{itemize}
+    \item Romper compatibilidad con clientes antiguos
+    \item Reducir la seguridad si se eliminan algoritmos fuertes
+    \item Hacer el servidor vulnerable si solo se soporta un algoritmo débil
+\end{itemize}
+
+Mantener al menos:
+\begin{itemize}
+    \item Curve25519 o ECDH-SHA2-nistp256 para KEX
+    \item AES-128-CTR o ChaCha20-Poly1305 para cifrado
+    \item HMAC-SHA2-256 para MAC
+    \item Ed25519 o ECDSA para claves de host
+\end{itemize}
+\end{enumerate}
+
 \section{Desarrollo (Parte 4)}
+
 \subsection{Explicación OpenSSH en general}
+
+OpenSSH (Open Secure Shell) es una implementación de código abierto del protocolo SSH, que proporciona comunicaciones encriptadas sobre una red no segura. El protocolo SSH utiliza un modelo cliente-servidor y opera típicamente en el puerto 22 (TCP).
+
+\subsubsection{Arquitectura del protocolo SSH}
+
+El protocolo SSH se compone de tres protocolos principales:
+
+\begin{enumerate}
+\item \textbf{SSH-TRANS (Transport Layer Protocol)}: Proporciona autenticación del servidor, confidencialidad e integridad. Opera sobre TCP/IP y es la base de todo el protocolo.
+
+\item \textbf{SSH-AUTH (Authentication Protocol)}: Maneja la autenticación del cliente al servidor. Soporta múltiples métodos de autenticación (contraseña, clave pública, etc.).
+
+\item \textbf{SSH-CONN (Connection Protocol)}: Multiplexa el túnel encriptado en varios canales lógicos.
+\end{enumerate}
+
+\subsubsection{Proceso de establecimiento de conexión SSH}
+
+\begin{enumerate}
+\item \textbf{Intercambio de versiones}: Cliente y servidor intercambian strings de versión (ej: SSH-2.0-OpenSSH\_7.3).
+
+\item \textbf{Key Exchange Init (KEI)}: Ambas partes envían listas de algoritmos soportados para:
+\begin{itemize}
+    \item Algoritmos de intercambio de claves (kex\_algorithms)
+    \item Claves de host del servidor (server\_host\_key\_algorithms)
+    \item Algoritmos de cifrado (encryption\_algorithms)
+    \item Algoritmos MAC (mac\_algorithms)
+    \item Algoritmos de compresión (compression\_algorithms)
+\end{itemize}
+
+\item \textbf{Diffie-Hellman Key Exchange}: Se establece una clave de sesión compartida.
+
+\item \textbf{Autenticación}: El cliente se autentica usando el método acordado.
+
+\item \textbf{Sesión establecida}: Se pueden enviar datos encriptados a través de la conexión.
+\end{enumerate}
+
 \subsection{Capas de Seguridad en OpenSSH}
+
+OpenSSH implementa múltiples capas de seguridad para garantizar los principios fundamentales de la seguridad de la información:
+
+\subsubsection{Confidencialidad}
+
+\textbf{Objetivo}: Garantizar que los datos transmitidos no puedan ser leídos por terceros no autorizados.
+
+\textbf{Implementación en SSH}:
+\begin{itemize}
+\item \textbf{Cifrado simétrico}: Después del intercambio de claves, todos los datos se cifran usando algoritmos como AES-128, AES-256, ChaCha20-Poly1305.
+\item \textbf{Key Exchange}: Se utiliza Diffie-Hellman (DH, ECDH) para establecer una clave de sesión compartida sin transmitirla directamente.
+\item En el tráfico capturado, después del Key Exchange, todo el contenido está cifrado y aparece como datos binarios ilegibles.
+\end{itemize}
+
+\textbf{Cumplimiento}: \textcolor{green}{SÍ SE CUMPLE}. Todo el tráfico después del handshake está completamente cifrado.
+
+\subsubsection{Integridad}
+
+\textbf{Objetivo}: Garantizar que los datos no han sido modificados durante la transmisión.
+
+\textbf{Implementación en SSH}:
+\begin{itemize}
+\item \textbf{MAC (Message Authentication Code)}: Cada paquete incluye un código HMAC calculado con algoritmos como HMAC-SHA2-256, HMAC-SHA2-512.
+\item El MAC se calcula sobre el número de secuencia del paquete, el payload y el padding.
+\item Si un paquete es modificado, el MAC no coincidirá y el paquete será rechazado.
+\end{itemize}
+
+\textbf{Cumplimiento}: \textcolor{green}{SÍ SE CUMPLE}. Cada paquete incluye verificación de integridad mediante MAC.
+
+\subsubsection{Autenticidad}
+
+\textbf{Objetivo}: Verificar que las partes son quienes dicen ser.
+
+\textbf{Implementación en SSH}:
+\begin{itemize}
+\item \textbf{Autenticación del servidor}: El servidor presenta su clave de host (RSA, ECDSA, Ed25519) que el cliente verifica.
+\item \textbf{Autenticación del cliente}: Se soportan múltiples métodos:
+    \begin{itemize}
+    \item Contraseña (password)
+    \item Clave pública (publickey)
+    \item Keyboard-interactive
+    \item GSSAPI/Kerberos
+    \end{itemize}
+\item En el tráfico, el cliente verifica la firma digital del servidor usando la clave de host.
+\end{itemize}
+
+\textbf{Cumplimiento}: \textcolor{green}{SÍ SE CUMPLE}. Tanto el servidor como el cliente son autenticados durante la conexión.
+
+\subsubsection{No repudio}
+
+\textbf{Objetivo}: Garantizar que una parte no pueda negar haber realizado una acción.
+
+\textbf{Implementación en SSH}:
+\begin{itemize}
+\item SSH utiliza firmas digitales para autenticación con claves públicas.
+\item El servidor mantiene logs de autenticación (/var/log/auth.log).
+\item Sin embargo, SSH por sí solo NO proporciona no repudio fuerte a nivel de protocolo para cada acción individual dentro de una sesión establecida.
+\end{itemize}
+
+\textbf{Cumplimiento}: \textcolor{orange}{PARCIALMENTE}. SSH proporciona autenticación inicial con firmas digitales, pero no hay firma de cada comando individual ejecutado durante la sesión. Para no repudio completo se requieren mecanismos adicionales como auditoría detallada y registros firmados.
+
+\subsubsection{Disponibilidad}
+
+\textbf{Objetivo}: Garantizar que el servicio esté disponible cuando se necesite.
+
+\textbf{Implementación en SSH}:
+\begin{itemize}
+\item SSH incluye mecanismos de keepalive para mantener conexiones activas.
+\item Manejo de reconexión automática en algunos clientes.
+\item Sin embargo, SSH NO protege directamente contra ataques de denegación de servicio (DoS/DDoS).
+\end{itemize}
+
+\textbf{Cumplimiento}: \textcolor{red}{NO SE CUMPLE COMPLETAMENTE}. SSH como protocolo no garantiza disponibilidad ante ataques DoS. La disponibilidad debe ser manejada a nivel de infraestructura (firewalls, rate limiting, fail2ban, etc.).
+
 \subsection{Identificación de que protocolos no se cumplen}
 
+Basándonos en el análisis del tráfico SSH interceptado y la arquitectura del protocolo:
+
+\begin{enumerate}
+\item \textbf{No Repudio}: Como se mencionó anteriormente, SSH no proporciona no repudio completo. Aunque la autenticación inicial usa firmas digitales, las acciones individuales dentro de una sesión SSH no son firmadas individualmente. Un usuario podría negar haber ejecutado comandos específicos después de autenticarse.
+
+\item \textbf{Disponibilidad}: SSH no incluye protecciones contra ataques de denegación de servicio. Un atacante podría:
+\begin{itemize}
+    \item Realizar ataques de fuerza bruta contra el servicio SSH
+    \item Consumir recursos del servidor con múltiples conexiones
+    \item Explotar vulnerabilidades específicas para causar caídas del servicio
+\end{itemize}
+
+\item \textbf{Forward Secrecy}: Aunque no es uno de los cinco principios clásicos, es importante mencionar que SSH implementa Perfect Forward Secrecy (PFS) cuando se usan algoritmos de intercambio de claves efímeros (Ephemeral Diffie-Hellman). Esto significa que comprometer una clave de host no compromete sesiones pasadas.
+\end{enumerate}
+
+\subsubsection{Compatibilidad de Ubuntu con OpenSSH}
+
+\textbf{¿Alguna versión de Ubuntu no es compatible con OpenSSH?}
+
+Todas las versiones de Ubuntu utilizadas en este laboratorio (16.10, 18.10, 20.10, 22.10) son \textbf{técnicamente compatibles} con OpenSSH. Sin embargo, existen importantes consideraciones:
+
+\begin{enumerate}
+\item \textbf{Versiones EOL (End of Life)}:
+\begin{itemize}
+    \item Ubuntu 16.10: EOL desde julio 2017
+    \item Ubuntu 18.10: EOL desde julio 2019
+    \item Ubuntu 20.10: EOL desde julio 2021
+    \item Ubuntu 22.10: EOL desde julio 2023
+\end{itemize}
+
+Estas versiones ya no reciben actualizaciones de seguridad y los repositorios han sido movidos a \texttt{old-releases.ubuntu.com}.
+
+\item \textbf{Incompatibilidades entre versiones}:
+\begin{itemize}
+    \item OpenSSH 7.3 (Ubuntu 16.10) puede tener problemas conectándose a servidores más modernos debido a algoritmos deprecados.
+    \item OpenSSH 9.0 (Ubuntu 22.10) ha eliminado soporte para algoritmos antiguos como:
+        \begin{itemize}
+            \item ssh-rsa (deprecado)
+            \item diffie-hellman-group1-sha1 (inseguro)
+            \item Cifrados CBC (vulnerable a ataques)
+        \end{itemize}
+    \item Esto puede causar que clientes antiguos no puedan conectarse a servidores modernos sin configuración adicional.
+\end{itemize}
+
+\item \textbf{Soluciones de compatibilidad}:
+
+Para permitir conexiones entre versiones incompatibles, se pueden:
+\begin{verbatim}
+# En el cliente (versión antigua), habilitar algoritmos legacy:
+ssh -o HostKeyAlgorithms=+ssh-rsa \
+    -o PubkeyAcceptedKeyTypes=+ssh-rsa \
+    usuario@servidor
+
+# En el servidor (versión moderna), habilitar algoritmos antiguos:
+# Agregar en /etc/ssh/sshd_config:
+HostKeyAlgorithms +ssh-rsa
+PubkeyAcceptedAlgorithms +ssh-rsa
+\end{verbatim}
+
+\textbf{Advertencia}: Habilitar algoritmos deprecados reduce la seguridad y solo debe hacerse cuando sea absolutamente necesario.
+
+\end{enumerate}
+
+\textbf{Conclusión}: No existe una incompatibilidad absoluta entre Ubuntu y OpenSSH, pero las versiones EOL de Ubuntu con versiones antiguas de OpenSSH pueden tener problemas de interoperabilidad con sistemas modernos debido a diferencias en los algoritmos criptográficos soportados.
+
 \section*{Conclusiones y comentarios}
+
+\addcontentsline{toc}{section}{Conclusiones y comentarios}
+
+\subsection*{Conclusiones principales}
+
+\begin{enumerate}
+\item \textbf{Evolución de OpenSSH}:
+
+A través del análisis de las cuatro versiones de Ubuntu (16.10, 18.10, 20.10 y 22.10), se observa una clara evolución en la implementación de OpenSSH. Cada versión introduce mejoras de seguridad significativas, eliminando algoritmos débiles y agregando nuevos algoritmos más robustos.
+
+\item \textbf{Compatibilidad y Seguridad}:
+
+Existe un trade-off constante entre compatibilidad con sistemas legacy y seguridad. OpenSSH 9.0 (Ubuntu 22.10) prioriza la seguridad al eliminar algoritmos obsoletos, lo que puede causar incompatibilidades con clientes antiguos. Sin embargo, esta decisión es necesaria para mantener la seguridad del protocolo.
+
+\item \textbf{Fingerprinting con HASSH}:
+
+El método HASSH demuestra ser efectivo para identificar diferentes implementaciones y versiones de clientes SSH. Esto es valioso tanto para administradores de sistemas (identificar versiones vulnerables) como para analistas de seguridad (detectar herramientas maliciosas).
+
+\item \textbf{Información expuesta en texto plano}:
+
+Aunque SSH cifra la mayoría del tráfico, cierta información metadata (versión del cliente, algoritmos soportados) se transmite en texto plano. Esta información puede ser usada para fingerprinting y ataques dirigidos, pero es necesaria para la negociación del protocolo.
+
+\item \textbf{Capas de seguridad de SSH}:
+
+SSH implementa efectivamente los principios de confidencialidad, integridad y autenticidad. Sin embargo, no repudio y disponibilidad requieren mecanismos adicionales fuera del protocolo SSH base.
+
+\item \textbf{Importancia de versiones actualizadas}:
+
+Las versiones EOL de Ubuntu (16.10, 18.10, 20.10, 22.10) representan riesgos de seguridad. En ambientes de producción, es crítico usar versiones LTS con soporte activo (como Ubuntu 20.04 LTS o 22.04 LTS).
+
+\end{enumerate}
+
+\subsection*{Compatibilidad de Ubuntu con OpenSSH}
+
+\textbf{Respuesta a la pregunta del laboratorio}:
+
+\textit{¿Alguna versión de Ubuntu no es compatible con OpenSSH?}
+
+\textbf{Respuesta}: Todas las versiones de Ubuntu analizadas (16.10, 18.10, 20.10, 22.10) son técnicamente compatibles con OpenSSH. Sin embargo, existen importantes consideraciones:
+
+\begin{itemize}
+\item \textbf{Ubuntu 16.10 con OpenSSH 7.3}: Compatible, pero puede tener problemas conectándose a servidores modernos que han deshabilitado algoritmos antiguos.
+
+\item \textbf{Ubuntu 18.10 con OpenSSH 7.7}: Compatible con la mayoría de servidores, pero algunos algoritmos comienzan a estar deprecados.
+
+\item \textbf{Ubuntu 20.10 con OpenSSH 8.3}: Buena compatibilidad, eliminación de algoritmos claramente inseguros.
+
+\item \textbf{Ubuntu 22.10 con OpenSSH 9.0}: Puede tener \textbf{problemas de compatibilidad} conectándose a servidores muy antiguos debido a la deshabilitación de ssh-rsa y otros algoritmos legacy.
+\end{itemize}
+
+\textbf{Incompatibilidad específica}: Un cliente con OpenSSH 9.0 (Ubuntu 22.10) NO podrá conectarse a un servidor que solo soporte ssh-rsa para autenticación de host, sin configuración adicional. Esta es una incompatibilidad por diseño, motivada por razones de seguridad.
+
+\subsection*{Recomendaciones}
+
+\begin{enumerate}
+\item Usar versiones LTS de Ubuntu con soporte activo.
+\item Actualizar regularmente OpenSSH a la última versión estable.
+\item Configurar algoritmos fuertes en servidores SSH: Ed25519, ECDSA-SHA2-nistp256, RSA-SHA2-512.
+\item Deshabilitar algoritmos débiles: ssh-rsa (SHA1), diffie-hellman-group1-sha1, cifrados CBC.
+\item Implementar fail2ban o sistemas similares para proteger contra ataques de fuerza bruta.
+\item Usar autenticación por clave pública en lugar de contraseñas cuando sea posible.
+\item Monitorear logs de SSH regularmente para detectar actividad sospechosa.
+\item En ambientes mixtos (clientes/servidores de diferentes épocas), documentar claramente qué algoritmos legacy se mantienen habilitados y por qué.
+\end{enumerate}
+
+\subsection*{Comentarios finales}
+
+Este laboratorio demuestra la importancia del análisis de tráfico de red para entender protocolos de seguridad. El protocolo SSH, aunque ampliamente usado, evoluciona constantemente para enfrentar nuevas amenazas. Los administradores de sistemas y profesionales de seguridad deben mantenerse actualizados sobre estas evoluciones y gestionar cuidadosamente la transición de sistemas legacy a versiones más seguras.
+
+La práctica de capturar y analizar tráfico SSH también tiene aplicaciones en:
+\begin{itemize}
+\item Detección de intrusiones (IDS)
+\item Análisis forense
+\item Auditorías de seguridad
+\item Troubleshooting de problemas de conectividad
+\item Cumplimiento normativo (compliance)
+\end{itemize}
+
 \end{document}

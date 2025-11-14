@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  c1:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.c1
+    container_name: c1_ubuntu1610
+    networks:
+      - lab5_network
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    stdin_open: true
+    tty: true
+
+  c2:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.c2
+    container_name: c2_ubuntu1810
+    networks:
+      - lab5_network
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    stdin_open: true
+    tty: true
+
+  c3:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.c3
+    container_name: c3_ubuntu2010
+    networks:
+      - lab5_network
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    stdin_open: true
+    tty: true
+
+  c4_s1:
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile.c4
+    container_name: c4_s1_ubuntu2210
+    networks:
+      - lab5_network
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    stdin_open: true
+    tty: true
+    ports:
+      - "2222:22"
+
+networks:
+  lab5_network:
+    driver: bridge
