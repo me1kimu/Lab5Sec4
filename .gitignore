@@ -8,7 +8,6 @@ captures/
 *.log
 *.out
 *.toc
-*.pdf
 *.synctex.gz
 *.fdb_latexmk
 *.fls

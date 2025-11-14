@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   c1:
     build:
@@ -53,7 +51,7 @@ services:
     stdin_open: true
     tty: true
     ports:
-      - "2222:22"
+      - "2223:22"
 
 networks:
   lab5_network:
