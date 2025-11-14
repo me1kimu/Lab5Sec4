@@ -39,7 +39,15 @@ Las versiones más antiguas de OpenSSH pueden tener algoritmos de cifrado y mét
 docker compose up -d --build
 ```
 
-### 2. Capturar tráfico automáticamente
+**Nota**: La construcción puede tardar varios minutos debido a que las versiones de Ubuntu son EOL y deben descargarse de `old-releases.ubuntu.com`.
+
+### 2. Verificar versiones de SSH instaladas
+
+```bash
+./check_versions.sh
+```
+
+### 3. Capturar tráfico automáticamente
 
 ```bash
 ./capture_traffic.sh
@@ -47,11 +55,19 @@ docker compose up -d --build
 
 Este script capturará el tráfico SSH de cada cliente conectándose al servidor S1.
 
-### 3. Captura manual (opcional)
+### 4. Captura manual (opcional)
 
 Usar `setup_lab.sh` para obtener instrucciones detalladas de captura manual.
 
-### 4. Analizar capturas
+### 5. Compilar el informe LaTeX
+
+```bash
+./compile_report.sh
+```
+
+Este script compilará `lab05_informe.tex` y generará `lab05_informe.pdf`.
+
+### 6. Analizar capturas
 
 Las capturas se guardan en `./captures/` en formato pcap. Pueden ser analizadas con:
 
@@ -93,6 +109,8 @@ docker compose down
 ├── docker-compose.yml   # Orquestación de contenedores
 ├── setup_lab.sh         # Script de configuración
 ├── capture_traffic.sh   # Script de captura automática
+├── check_versions.sh    # Script para verificar versiones SSH
+├── compile_report.sh    # Script para compilar el informe LaTeX
 ├── lab05_informe.tex    # Plantilla del informe LaTeX
 └── Desarrollo/          # Imágenes para el informe
     ├── exchange.png
