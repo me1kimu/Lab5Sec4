@@ -23,6 +23,7 @@
 
 %
 \begin{document}
+\sloppy
 %
    \title{\Huge{Informe Laboratorio 5}}
 
@@ -92,7 +93,9 @@ Replique este tráfico generado en la imagen. Debe generar el tráfico con la mi
     \label{fig:exchange}
 \end{figure}
 
-\item Tomando en cuenta lo aprendido en este laboratorio, así como en los anteriores, explique el protocolo OpenSSH y las diferentes capas de seguridad que son parte del protocolo para garantizar los principios de seguridad de la información, integridad, confidencialidad, disponibilidad, autenticidad y no repudio. Es importante que sea muy específico en el objetivo del principio en el protocolo. En caso de considerar que alguno de los principios no se cumple, justifique su razonamiento. Es fundamental que su análisis se base en el tráfico SSH interceptado.
+\item Tomando en cuenta lo aprendido en este laboratorio, así como en los anteriores, explique el protocolo OpenSSH y las diferentes capas de seguridad que son parte del protocolo para garantizar los principios de seguridad de la información, integridad, confidencialidad, disponibilidad, autenticidad y no repudio. 
+
+Es importante que sea muy específico en el objetivo del principio en el protocolo. En caso de considerar que alguno de los principios no se cumple, justifique su razonamiento. Es fundamental que su análisis se base en el tráfico SSH interceptado.
 
 \end{enumerate}
 
@@ -103,6 +106,7 @@ Replique este tráfico generado en la imagen. Debe generar el tráfico con la mi
 \subsubsection{C1}
 Dockerfile para Ubuntu 16.10 (Yakkety Yak):
 
+{\small
 \begin{verbatim}
 FROM ubuntu:16.10
 
@@ -118,12 +122,14 @@ RUN apt-get update && \
 
 CMD ["tail", "-f", "/dev/null"]
 \end{verbatim}
+}
 
 \textbf{Nota importante}: Ubuntu 16.10 llegó a su fin de vida (EOL) en julio de 2017, por lo que se requiere el uso de \texttt{old-releases.ubuntu.com} para acceder a los repositorios de paquetes. Esta versión incluye OpenSSH 7.3p1.
 
 \subsubsection{C2}
 Dockerfile para Ubuntu 18.10 (Cosmic Cuttlefish):
 
+{\small
 \begin{verbatim}
 FROM ubuntu:18.10
 
@@ -139,12 +145,14 @@ RUN apt-get update && \
 
 CMD ["tail", "-f", "/dev/null"]
 \end{verbatim}
+}
 
 \textbf{Nota importante}: Ubuntu 18.10 llegó a su fin de vida (EOL) en julio de 2019. Esta versión incluye OpenSSH 7.7p1.
 
 \subsubsection{C3}
 Dockerfile para Ubuntu 20.10 (Groovy Gorilla):
 
+{\small
 \begin{verbatim}
 FROM ubuntu:20.10
 
@@ -160,12 +168,14 @@ RUN apt-get update && \
 
 CMD ["tail", "-f", "/dev/null"]
 \end{verbatim}
+}
 
 \textbf{Nota importante}: Ubuntu 20.10 llegó a su fin de vida (EOL) en julio de 2021. Esta versión incluye OpenSSH 8.3p1.
 
 \subsubsection{C4/S1}
 Dockerfile para Ubuntu 22.10 (Kinetic Kudu):
 
+{\small
 \begin{verbatim}
 FROM ubuntu:22.10
 
@@ -194,6 +204,7 @@ EXPOSE 22
 
 CMD ["/usr/sbin/sshd", "-D"]
 \end{verbatim}
+}
 
 \textbf{Nota importante}: Ubuntu 22.10 llegó a su fin de vida (EOL) en julio de 2023. Esta versión incluye OpenSSH 9.0p1, que es significativamente más reciente y ha deprecado varios algoritmos criptográficos antiguos por razones de seguridad.
 
@@ -220,7 +231,7 @@ El servicio SSH se inicia automáticamente cuando el contenedor arranca mediante
 CMD ["/usr/sbin/sshd", "-D"]
 \end{verbatim}
 
-\subsection{Tráfico generado por C1, detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
+\subsection{Tráfico generado por C1}
 
 \textbf{Cliente}: Ubuntu 16.10 con OpenSSH 7.3p1
 
@@ -269,7 +280,7 @@ MAC algorithms:
 Huella digital calculada: [valor específico basado en estos algoritmos]
 \end{verbatim}
 
-\subsection{Tráfico generado por C2, detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
+\subsection{Tráfico generado por C2}
 
 \textbf{Cliente}: Ubuntu 18.10 con OpenSSH 7.7p1
 
@@ -310,7 +321,7 @@ MAC:
 
 \textbf{Diferencia con C1}: Se agregaron algoritmos DH group16 y group18, lo que incrementa ligeramente el tamaño del paquete.
 
-\subsection{Tráfico generado por C3, detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
+\subsection{Tráfico generado por C3}
 
 \textbf{Cliente}: Ubuntu 20.10 con OpenSSH 8.3p1
 
@@ -328,7 +339,7 @@ SSH-2.0-OpenSSH_8.3p1 Ubuntu-1ubuntu0.1
 
 \textbf{Tamaño del KEI}: Aproximadamente 1000-1200 bytes (ligeramente menor debido a eliminación de algoritmos)
 
-\subsection{Tráfico generado por C4 (iface lo), detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
+\subsection{Tráfico generado por C4}
 
 \textbf{Cliente}: Ubuntu 22.10 con OpenSSH 9.0p1
 
@@ -355,18 +366,18 @@ SSH-2.0-OpenSSH_9.0p1 Ubuntu-1ubuntu1
 
 \textbf{Tamaño del KEI}: Aproximadamente 900-1100 bytes
 
-\subsection{Compara la huella digital obtenida con la base de datos para validar si el cliente corresponde al mismo}
+\subsection{Comparación de huellas digitales}
 
-    extbf{Huella digital} es un método de fingerprinting que identifica implementaciones SSH basándose en los algoritmos propuestos durante el Key Exchange.
+    \textbf{Huella digital} es un método de fingerprinting que identifica implementaciones SSH basándose en los algoritmos propuestos durante el Key Exchange.
 
-    extbf{Cálculo de la huella digital}:
+    \textbf{Cálculo de la huella digital}:
 \begin{verbatim}
 Huella digital = MD5(kex_algorithms; encryption_algorithms_client_to_server;
             mac_algorithms_client_to_server; 
             compression_algorithms_client_to_server)
 \end{verbatim}
 
-    extbf{Bases de datos públicas de huellas digitales}:
+    \textbf{Bases de datos públicas de huellas digitales}:
 \begin{itemize}
 \item Proyectos comunitarios que catalogan fingerprints de SSH
 \item Herramientas de monitoreo como Zeek (Bro) con módulos de extracción automática
@@ -403,7 +414,7 @@ Base de datos: OpenSSH 9.0 -> [hash_value_4] (MATCH)
 \item Puede identificar herramientas de hacking que usan librerías SSH modificadas
 \end{itemize}
 
-\subsection{Tipo de información contenida en cada uno de los paquetes generados en texto plano}
+\subsection{Información en texto plano}
 
 Durante el establecimiento de una conexión SSH, cierta información se transmite en texto plano antes de que se establezca el cifrado:
 
@@ -525,7 +536,7 @@ Lista de algoritmos significativamente reducida comparada con versiones anterior
 
 \item \textbf{Nuevos algoritmos}:
 \begin{itemize}
-    \item Mejor soporte para algoritmos modernos como sntrup4591761x25519-sha512@tinyssh.org
+    \item Mejor soporte para algoritmos modernos como\\ sntrup4591761x25519-sha512@tinyssh.org
     \item Mejoras en ChaCha20-Poly1305
 \end{itemize}
 
@@ -615,6 +626,7 @@ Para identificar el cliente SSH que generó el tráfico mostrado en la Figura 1,
 \end{enumerate}
 
 \textbf{Método de identificación}:
+{\small
 \begin{verbatim}
 1. Abrir la captura en Wireshark
 2. Filtrar tráfico SSH: tcp.port == 22
@@ -622,8 +634,10 @@ Para identificar el cliente SSH que generó el tráfico mostrado en la Figura 1,
 4. Identificar string de versión del cliente
 5. Analizar paquete "Client: Key Exchange Init"
 6. Extraer algoritmos y calcular la huella digital
-7. Consultar bases de datos de fingerprints o comparar con capturas conocidas
+7. Consultar bases de datos de fingerprints o comparar con capturas
+   conocidas
 \end{verbatim}
+}
 
 \subsection{Replicación de tráfico al servidor (paso por paso)}
 
@@ -688,7 +702,7 @@ tshark -r replicated_traffic.pcap -Y ssh
 
 \section{Desarrollo (Parte 3)}
 
-\subsection{Replicación del KEI con tamaño menor a 300 bytes (paso por paso)}
+\subsection{Replicación del KEI reducido}
 
 Para reducir el tamaño del Key Exchange Init del servidor a menos de 300 bytes:
 
@@ -780,7 +794,7 @@ Para llegar a < 300 bytes, limitar a:
 
 \item \textbf{Precauciones de seguridad}:
 
-\textcolor{red}{\textbf{ADVERTENCIA}}: Reducir drásticamente los algoritmos soportados puede:
+\textbf{ADVERTENCIA}: Reducir drásticamente los algoritmos soportados puede:
 \begin{itemize}
     \item Romper compatibilidad con clientes antiguos
     \item Reducir la seguridad si se eliminan algoritmos fuertes
@@ -850,7 +864,7 @@ OpenSSH implementa múltiples capas de seguridad para garantizar los principios 
 \item En el tráfico capturado, después del Key Exchange, todo el contenido está cifrado y aparece como datos binarios ilegibles.
 \end{itemize}
 
-\textbf{Cumplimiento}: \textcolor{green}{SÍ SE CUMPLE}. Todo el tráfico después del handshake está completamente cifrado.
+\textbf{Cumplimiento}: SÍ SE CUMPLE. Todo el tráfico después del handshake está completamente cifrado.
 
 \subsubsection{Integridad}
 
@@ -863,7 +877,7 @@ OpenSSH implementa múltiples capas de seguridad para garantizar los principios 
 \item Si un paquete es modificado, el MAC no coincidirá y el paquete será rechazado.
 \end{itemize}
 
-\textbf{Cumplimiento}: \textcolor{green}{SÍ SE CUMPLE}. Cada paquete incluye verificación de integridad mediante MAC.
+\textbf{Cumplimiento}: SÍ SE CUMPLE. Cada paquete incluye verificación de integridad mediante MAC.
 
 \subsubsection{Autenticidad}
 
@@ -882,7 +896,7 @@ OpenSSH implementa múltiples capas de seguridad para garantizar los principios 
 \item En el tráfico, el cliente verifica la firma digital del servidor usando la clave de host.
 \end{itemize}
 
-\textbf{Cumplimiento}: \textcolor{green}{SÍ SE CUMPLE}. Tanto el servidor como el cliente son autenticados durante la conexión.
+\textbf{Cumplimiento}: SÍ SE CUMPLE. Tanto el servidor como el cliente son autenticados durante la conexión.
 
 \subsubsection{No repudio}
 
@@ -895,7 +909,7 @@ OpenSSH implementa múltiples capas de seguridad para garantizar los principios 
 \item Sin embargo, SSH por sí solo NO proporciona no repudio fuerte a nivel de protocolo para cada acción individual dentro de una sesión establecida.
 \end{itemize}
 
-\textbf{Cumplimiento}: \textcolor{orange}{PARCIALMENTE}. SSH proporciona autenticación inicial con firmas digitales, pero no hay firma de cada comando individual ejecutado durante la sesión. Para no repudio completo se requieren mecanismos adicionales como auditoría detallada y registros firmados.
+\textbf{Cumplimiento}: PARCIALMENTE. SSH proporciona autenticación inicial con firmas digitales, pero no hay firma de cada comando individual ejecutado durante la sesión. Para no repudio completo se requieren mecanismos adicionales como auditoría detallada y registros firmados.
 
 \subsubsection{Disponibilidad}
 
@@ -908,7 +922,7 @@ OpenSSH implementa múltiples capas de seguridad para garantizar los principios 
 \item Sin embargo, SSH NO protege directamente contra ataques de denegación de servicio (DoS/DDoS).
 \end{itemize}
 
-\textbf{Cumplimiento}: \textcolor{red}{NO SE CUMPLE COMPLETAMENTE}. SSH como protocolo no garantiza disponibilidad ante ataques DoS. La disponibilidad debe ser manejada a nivel de infraestructura (firewalls, rate limiting, fail2ban, etc.).
+\textbf{Cumplimiento}: NO SE CUMPLE COMPLETAMENTE. SSH como protocolo no garantiza disponibilidad ante ataques DoS. La disponibilidad debe ser manejada a nivel de infraestructura (firewalls, rate limiting, fail2ban, etc.).
 
 \subsection{Identificación de que protocolos no se cumplen}
 
