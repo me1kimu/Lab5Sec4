@@ -357,16 +357,16 @@ SSH-2.0-OpenSSH_9.0p1 Ubuntu-1ubuntu1
 
 \subsection{Compara la huella digital obtenida con la base de datos para validar si el cliente corresponde al mismo}
 
-    extbf{Huella digital} es un método de fingerprinting que identifica implementaciones SSH basándose en los algoritmos propuestos durante el Key Exchange.
+    \textbf{Huella digital} es un método de fingerprinting que identifica implementaciones SSH basándose en los algoritmos propuestos durante el Key Exchange.
 
-    extbf{Cálculo de la huella digital}:
+    \textbf{Cálculo de la huella digital}:
 \begin{verbatim}
 Huella digital = MD5(kex_algorithms; encryption_algorithms_client_to_server;
             mac_algorithms_client_to_server; 
             compression_algorithms_client_to_server)
 \end{verbatim}
 
-    extbf{Bases de datos públicas de huellas digitales}:
+    \textbf{Bases de datos públicas de huellas digitales}:
 \begin{itemize}
 \item Proyectos comunitarios que catalogan fingerprints de SSH
 \item Herramientas de monitoreo como Zeek (Bro) con módulos de extracción automática
