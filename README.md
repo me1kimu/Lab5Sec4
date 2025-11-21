@@ -122,11 +122,11 @@ docker compose down
 - **Usuario**: prueba
 - **Contraseña**: prueba
 
-## Análisis HASSH
+## Fingerprinting del tráfico SSH
 
-HASSH es una técnica de fingerprinting que permite identificar implementaciones de clientes y servidores SSH basándose en los algoritmos negociados durante el Key Exchange.
+El fingerprinting permite identificar implementaciones de clientes y servidores SSH basándose en los algoritmos negociados durante el Key Exchange.
 
-Para extraer HASSH de las capturas, se puede usar:
+Para extraer estas huellas digitales de las capturas, se puede usar:
 - Zeek (anteriormente Bro)
 - Scripts de Python personalizados
-- Wireshark con plugins HASSH
+- Wireshark con plugins especializados

@@ -65,7 +65,7 @@ Repository Structure:
 ✅ Dockerfiles for C1, C2, C3, C4/S1
 ✅ S1 credentials creation
 ✅ Traffic analysis (C1, C2, C3, C4)
-✅ HASSH fingerprinting
+✅ Fingerprinting del tráfico SSH
 ✅ Plain-text packet information
 ✅ Version differences (C1↔C2, C2↔C3, C3↔C4)
 
