@@ -23,6 +23,7 @@
 
 %
 \begin{document}
+\sloppy
 %
    \title{\Huge{Informe Laboratorio 5}}
 
@@ -92,7 +93,9 @@ Replique este tráfico generado en la imagen. Debe generar el tráfico con la mi
     \label{fig:exchange}
 \end{figure}
 
-\item Tomando en cuenta lo aprendido en este laboratorio, así como en los anteriores, explique el protocolo OpenSSH y las diferentes capas de seguridad que son parte del protocolo para garantizar los principios de seguridad de la información, integridad, confidencialidad, disponibilidad, autenticidad y no repudio. Es importante que sea muy específico en el objetivo del principio en el protocolo. En caso de considerar que alguno de los principios no se cumple, justifique su razonamiento. Es fundamental que su análisis se base en el tráfico SSH interceptado.
+\item Tomando en cuenta lo aprendido en este laboratorio, así como en los anteriores, explique el protocolo OpenSSH y las diferentes capas de seguridad que son parte del protocolo para garantizar los principios de seguridad de la información, integridad, confidencialidad, disponibilidad, autenticidad y no repudio. 
+
+Es importante que sea muy específico en el objetivo del principio en el protocolo. En caso de considerar que alguno de los principios no se cumple, justifique su razonamiento. Es fundamental que su análisis se base en el tráfico SSH interceptado.
 
 \end{enumerate}
 
@@ -103,6 +106,7 @@ Replique este tráfico generado en la imagen. Debe generar el tráfico con la mi
 \subsubsection{C1}
 Dockerfile para Ubuntu 16.10 (Yakkety Yak):
 
+{\small
 \begin{verbatim}
 FROM ubuntu:16.10
 
@@ -118,12 +122,14 @@ RUN apt-get update && \
 
 CMD ["tail", "-f", "/dev/null"]
 \end{verbatim}
+}
 
 \textbf{Nota importante}: Ubuntu 16.10 llegó a su fin de vida (EOL) en julio de 2017, por lo que se requiere el uso de \texttt{old-releases.ubuntu.com} para acceder a los repositorios de paquetes. Esta versión incluye OpenSSH 7.3p1.
 
 \subsubsection{C2}
 Dockerfile para Ubuntu 18.10 (Cosmic Cuttlefish):
 
+{\small
 \begin{verbatim}
 FROM ubuntu:18.10
 
@@ -139,12 +145,14 @@ RUN apt-get update && \
 
 CMD ["tail", "-f", "/dev/null"]
 \end{verbatim}
+}
 
 \textbf{Nota importante}: Ubuntu 18.10 llegó a su fin de vida (EOL) en julio de 2019. Esta versión incluye OpenSSH 7.7p1.
 
 \subsubsection{C3}
 Dockerfile para Ubuntu 20.10 (Groovy Gorilla):
 
+{\small
 \begin{verbatim}
 FROM ubuntu:20.10
 
@@ -160,12 +168,14 @@ RUN apt-get update && \
 
 CMD ["tail", "-f", "/dev/null"]
 \end{verbatim}
+}
 
 \textbf{Nota importante}: Ubuntu 20.10 llegó a su fin de vida (EOL) en julio de 2021. Esta versión incluye OpenSSH 8.3p1.
 
 \subsubsection{C4/S1}
 Dockerfile para Ubuntu 22.10 (Kinetic Kudu):
 
+{\small
 \begin{verbatim}
 FROM ubuntu:22.10
 
@@ -194,6 +204,7 @@ EXPOSE 22
 
 CMD ["/usr/sbin/sshd", "-D"]
 \end{verbatim}
+}
 
 \textbf{Nota importante}: Ubuntu 22.10 llegó a su fin de vida (EOL) en julio de 2023. Esta versión incluye OpenSSH 9.0p1, que es significativamente más reciente y ha deprecado varios algoritmos criptográficos antiguos por razones de seguridad.
 
@@ -525,7 +536,7 @@ Lista de algoritmos significativamente reducida comparada con versiones anterior
 
 \item \textbf{Nuevos algoritmos}:
 \begin{itemize}
-    \item Mejor soporte para algoritmos modernos como sntrup4591761x25519-sha512@tinyssh.org
+    \item Mejor soporte para algoritmos modernos como\\ sntrup4591761x25519-sha512@tinyssh.org
     \item Mejoras en ChaCha20-Poly1305
 \end{itemize}
 
@@ -615,6 +626,7 @@ Para identificar el cliente SSH que generó el tráfico mostrado en la Figura 1,
 \end{enumerate}
 
 \textbf{Método de identificación}:
+{\small
 \begin{verbatim}
 1. Abrir la captura en Wireshark
 2. Filtrar tráfico SSH: tcp.port == 22
@@ -622,8 +634,10 @@ Para identificar el cliente SSH que generó el tráfico mostrado en la Figura 1,
 4. Identificar string de versión del cliente
 5. Analizar paquete "Client: Key Exchange Init"
 6. Extraer algoritmos y calcular la huella digital
-7. Consultar bases de datos de fingerprints o comparar con capturas conocidas
+7. Consultar bases de datos de fingerprints o comparar con capturas
+   conocidas
 \end{verbatim}
+}
 
 \subsection{Replicación de tráfico al servidor (paso por paso)}
 
