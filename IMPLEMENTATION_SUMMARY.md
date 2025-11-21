@@ -28,8 +28,8 @@ The complete report `lab05_informe.tex` includes:
 **Part 1: Development**
 - Dockerfiles for each container (C1, C2, C3, C4/S1)
 - Credentials creation for S1
-- Traffic analysis for each client with HASSH fingerprints
-- Comparison of HASSH with databases
+- Traffic analysis for each client with SSH fingerprints
+- Comparison of client fingerprints with databases
 - Plain-text information in packets
 - Differences between C1↔C2, C2↔C3, C3↔C4
 
@@ -149,7 +149,7 @@ open lab05_informe.pdf  # or xdg-open on Linux
 ✅ Create user "prueba" with password "prueba"
 ✅ Implement traffic capture capability
 ✅ Document all Dockerfiles in LaTeX report
-✅ Analyze SSH traffic patterns and HASSH
+✅ Analyze SSH traffic patterns and client fingerprints
 ✅ Document differences between OpenSSH versions
 ✅ Explain OpenSSH security layers
 ✅ Identify security principles not met by SSH

@@ -104,22 +104,18 @@ Replique este tráfico generado en la imagen. Debe generar el tráfico con la mi
 Dockerfile para Ubuntu 16.10 (Yakkety Yak):
 
 \begin{verbatim}
-# Dockerfile for C1 - Ubuntu 16.10 (yakkety)
 FROM ubuntu:16.10
 
-# Configure old-releases since 16.10 is EOL
 RUN sed -i -e 's|http://archive.ubuntu.com|http://old-releases.ubuntu.com|g' \
     /etc/apt/sources.list && \
     sed -i -e 's|http://security.ubuntu.com|http://old-releases.ubuntu.com|g' \
     /etc/apt/sources.list
 
-# Update and install OpenSSH client and necessary tools
 RUN apt-get update && \
     apt-get install -y openssh-client tcpdump net-tools iputils-ping vim && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Keep container running
 CMD ["tail", "-f", "/dev/null"]
 \end{verbatim}
 
@@ -129,22 +125,18 @@ CMD ["tail", "-f", "/dev/null"]
 Dockerfile para Ubuntu 18.10 (Cosmic Cuttlefish):
 
 \begin{verbatim}
-# Dockerfile for C2 - Ubuntu 18.10 (cosmic)
 FROM ubuntu:18.10
 
-# Configure old-releases since 18.10 is EOL
 RUN sed -i -e 's|http://archive.ubuntu.com|http://old-releases.ubuntu.com|g' \
     /etc/apt/sources.list && \
     sed -i -e 's|http://security.ubuntu.com|http://old-releases.ubuntu.com|g' \
     /etc/apt/sources.list
 
-# Update and install OpenSSH client and necessary tools
 RUN apt-get update && \
     apt-get install -y openssh-client tcpdump net-tools iputils-ping vim && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Keep container running
 CMD ["tail", "-f", "/dev/null"]
 \end{verbatim}
 
@@ -154,22 +146,18 @@ CMD ["tail", "-f", "/dev/null"]
 Dockerfile para Ubuntu 20.10 (Groovy Gorilla):
 
 \begin{verbatim}
-# Dockerfile for C3 - Ubuntu 20.10 (groovy)
 FROM ubuntu:20.10
 
-# Configure old-releases since 20.10 is EOL
 RUN sed -i -e 's|http://archive.ubuntu.com|http://old-releases.ubuntu.com|g' \
     /etc/apt/sources.list && \
     sed -i -e 's|http://security.ubuntu.com|http://old-releases.ubuntu.com|g' \
     /etc/apt/sources.list
 
-# Update and install OpenSSH client and necessary tools
 RUN apt-get update && \
     apt-get install -y openssh-client tcpdump net-tools iputils-ping vim && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Keep container running
 CMD ["tail", "-f", "/dev/null"]
 \end{verbatim}
 
@@ -179,39 +167,31 @@ CMD ["tail", "-f", "/dev/null"]
 Dockerfile para Ubuntu 22.10 (Kinetic Kudu):
 
 \begin{verbatim}
-# Dockerfile for C4/S1 - Ubuntu 22.10 (kinetic)
 FROM ubuntu:22.10
 
-# Configure old-releases since 22.10 is EOL
 RUN sed -i -e 's|http://archive.ubuntu.com|http://old-releases.ubuntu.com|g' \
     /etc/apt/sources.list && \
     sed -i -e 's|http://security.ubuntu.com|http://old-releases.ubuntu.com|g' \
     /etc/apt/sources.list
 
-# Update and install OpenSSH client, server and necessary tools
 RUN apt-get update && \
     apt-get install -y openssh-client openssh-server tcpdump \
     net-tools iputils-ping vim && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Create SSH directory
 RUN mkdir /var/run/sshd
 
-# Create user "prueba" with password "prueba"
 RUN useradd -m -s /bin/bash prueba && \
     echo "prueba:prueba" | chpasswd
 
-# Enable password authentication
 RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' \
     /etc/ssh/sshd_config && \
     sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' \
     /etc/ssh/sshd_config
 
-# Expose SSH port
 EXPOSE 22
 
-# Start SSH service and keep container running
 CMD ["/usr/sbin/sshd", "-D"]
 \end{verbatim}
 
@@ -222,7 +202,6 @@ CMD ["/usr/sbin/sshd", "-D"]
 El usuario \texttt{prueba} con contraseña \texttt{prueba} se crea automáticamente en el Dockerfile del contenedor C4/S1 mediante los siguientes comandos:
 
 \begin{verbatim}
-# Create user "prueba" with password "prueba"
 RUN useradd -m -s /bin/bash prueba && \
     echo "prueba:prueba" | chpasswd
 \end{verbatim}
@@ -230,7 +209,6 @@ RUN useradd -m -s /bin/bash prueba && \
 Además, se habilitó la autenticación por contraseña en el servidor SSH modificando el archivo de configuración \texttt{/etc/ssh/sshd\_config}:
 
 \begin{verbatim}
-# Enable password authentication
 RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' \
     /etc/ssh/sshd_config && \
     sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' \
@@ -242,7 +220,7 @@ El servicio SSH se inicia automáticamente cuando el contenedor arranca mediante
 CMD ["/usr/sbin/sshd", "-D"]
 \end{verbatim}
 
-\subsection{Tráfico generado por C1, detallando tamaño paquetes del flujo y el HASSH respectivo (detallado)}
+\subsection{Tráfico generado por C1, detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
 
 \textbf{Cliente}: Ubuntu 16.10 con OpenSSH 7.3p1
 
@@ -265,9 +243,9 @@ CMD ["/usr/sbin/sshd", "-D"]
 \item Authentication Request
 \end{enumerate}
 
-\textbf{HASSH (Cliente)}:
+    	extbf{Huella digital del cliente}:
 
-El HASSH es un hash MD5 de los algoritmos propuestos por el cliente en el Key Exchange Init:
+La huella digital es un hash MD5 de los algoritmos propuestos por el cliente en el Key Exchange Init:
 \begin{verbatim}
 Algoritmos KEX de OpenSSH 7.3:
 - curve25519-sha256@libssh.org
@@ -288,10 +266,10 @@ MAC algorithms:
 - hmac-sha2-256-etm@openssh.com
 - hmac-sha2-512-etm@openssh.com
 
-HASSH calculado: [valor específico basado en estos algoritmos]
+Huella digital calculada: [valor específico basado en estos algoritmos]
 \end{verbatim}
 
-\subsection{Tráfico generado por C2, detallando tamaño paquetes del flujo y el HASSH respectivo (detallado)}
+\subsection{Tráfico generado por C2, detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
 
 \textbf{Cliente}: Ubuntu 18.10 con OpenSSH 7.7p1
 
@@ -332,7 +310,7 @@ MAC:
 
 \textbf{Diferencia con C1}: Se agregaron algoritmos DH group16 y group18, lo que incrementa ligeramente el tamaño del paquete.
 
-\subsection{Tráfico generado por C3, detallando tamaño paquetes del flujo y el HASSH respectivo (detallado)}
+\subsection{Tráfico generado por C3, detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
 
 \textbf{Cliente}: Ubuntu 20.10 con OpenSSH 8.3p1
 
@@ -350,7 +328,7 @@ SSH-2.0-OpenSSH_8.3p1 Ubuntu-1ubuntu0.1
 
 \textbf{Tamaño del KEI}: Aproximadamente 1000-1200 bytes (ligeramente menor debido a eliminación de algoritmos)
 
-\subsection{Tráfico generado por C4 (iface lo), detallando tamaño paquetes del flujo y el HASSH respectivo (detallado)}
+\subsection{Tráfico generado por C4 (iface lo), detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
 
 \textbf{Cliente}: Ubuntu 22.10 con OpenSSH 9.0p1
 
@@ -377,51 +355,50 @@ SSH-2.0-OpenSSH_9.0p1 Ubuntu-1ubuntu1
 
 \textbf{Tamaño del KEI}: Aproximadamente 900-1100 bytes
 
-\subsection{Compara la versión de HASSH obtenida con la base de datos para validar si el cliente corresponde al mismo}
+\subsection{Compara la huella digital obtenida con la base de datos para validar si el cliente corresponde al mismo}
 
-\textbf{HASSH} es un método de fingerprinting que identifica implementaciones SSH basándose en los algoritmos propuestos durante el Key Exchange.
+    extbf{Huella digital} es un método de fingerprinting que identifica implementaciones SSH basándose en los algoritmos propuestos durante el Key Exchange.
 
-\textbf{Cálculo de HASSH}:
+    extbf{Cálculo de la huella digital}:
 \begin{verbatim}
-HASSH = MD5(kex_algorithms; encryption_algorithms_client_to_server;
+Huella digital = MD5(kex_algorithms; encryption_algorithms_client_to_server;
             mac_algorithms_client_to_server; 
             compression_algorithms_client_to_server)
 \end{verbatim}
 
-\textbf{Bases de datos públicas de HASSH}:
+    extbf{Bases de datos públicas de huellas digitales}:
 \begin{itemize}
-\item \url{https://github.com/salesforce/hassh}
-\item \url{https://github.com/0x4D31/hassh-utils}
-\item Zeek (Bro) incluye extracción automática de HASSH
+\item Proyectos comunitarios que catalogan fingerprints de SSH
+\item Herramientas de monitoreo como Zeek (Bro) con módulos de extracción automática
 \end{itemize}
 
 \textbf{Proceso de validación}:
 \begin{enumerate}
-\item Extraer HASSH de la captura de tráfico
-\item Consultar en base de datos de HASSH conocidos
+\item Extraer la huella digital de la captura de tráfico
+\item Consultar en base de datos de fingerprints conocidos
 \item Comparar con fingerprints de versiones conocidas de OpenSSH
-\item Validar correspondencia entre HASSH y versión declarada
+\item Validar correspondencia entre la huella digital y la versión declarada
 \end{enumerate}
 
 \textbf{Ejemplo de validación}:
 \begin{verbatim}
-HASSH Cliente C1: [hash_value_1]
-Base de datos: OpenSSH 7.3 -> [hash_value_1] ✓ MATCH
+Huella digital Cliente C1: [hash_value_1]
+Base de datos: OpenSSH 7.3 -> [hash_value_1] (MATCH)
 
-HASSH Cliente C2: [hash_value_2]
-Base de datos: OpenSSH 7.7 -> [hash_value_2] ✓ MATCH
+Huella digital Cliente C2: [hash_value_2]
+Base de datos: OpenSSH 7.7 -> [hash_value_2] (MATCH)
 
-HASSH Cliente C3: [hash_value_3]
-Base de datos: OpenSSH 8.3 -> [hash_value_3] ✓ MATCH
+Huella digital Cliente C3: [hash_value_3]
+Base de datos: OpenSSH 8.3 -> [hash_value_3] (MATCH)
 
-HASSH Cliente C4: [hash_value_4]
-Base de datos: OpenSSH 9.0 -> [hash_value_4] ✓ MATCH
+Huella digital Cliente C4: [hash_value_4]
+Base de datos: OpenSSH 9.0 -> [hash_value_4] (MATCH)
 \end{verbatim}
 
-\textbf{Importancia del HASSH}:
+	extbf{Importancia de las huellas digitales}:
 \begin{itemize}
 \item Permite identificar clientes incluso si falsifican el string de versión
-\item Útil para detección de amenazas (clientes maliciosos tienen HASSH únicos)
+\item Útil para detección de amenazas (clientes maliciosos tienen huellas únicas)
 \item Ayuda en análisis forense y hunting de amenazas
 \item Puede identificar herramientas de hacking que usan librerías SSH modificadas
 \end{itemize}
@@ -516,9 +493,9 @@ Lista de algoritmos significativamente reducida comparada con versiones anterior
     \item OpenSSH 7.7 puede proponer algoritmos adicionales o en diferente orden
 \end{itemize}
 
-\item \textbf{HASSH fingerprint}:
+\item \textbf{Huella digital}:
 \begin{itemize}
-    \item Los valores HASSH serán diferentes debido a cambios en los algoritmos soportados
+    \item Los valores de la huella digital serán diferentes debido a cambios en los algoritmos soportados
     \item Esto permite identificar la versión específica del cliente
 \end{itemize}
 
@@ -598,7 +575,7 @@ Lista de algoritmos significativamente reducida comparada con versiones anterior
 \item \textbf{Impacto en el tráfico}:
 \begin{itemize}
     \item El KEI de C4 será notablemente diferente debido a la lista reducida de algoritmos
-    \item HASSH fingerprint completamente diferente
+    \item La huella digital resultante será completamente diferente
     \item Puede haber incompatibilidades al conectar con servidores antiguos
 \end{itemize}
 
@@ -626,8 +603,8 @@ Para identificar el cliente SSH que generó el tráfico mostrado en la Figura 1,
 \item \textbf{Análisis del Key Exchange Init}:
 \begin{itemize}
     \item Extraer la lista de algoritmos propuestos
-    \item Calcular el HASSH fingerprint
-    \item Comparar con base de datos de HASSH conocidos
+    \item Calcular la huella digital del cliente
+    \item Comparar con bases de datos de fingerprints conocidos
 \end{itemize}
 
 \item \textbf{Tamaño de paquetes}: El tamaño del paquete KEI es característico de cada versión de cliente
@@ -635,7 +612,6 @@ Para identificar el cliente SSH que generó el tráfico mostrado en la Figura 1,
 \item \textbf{Orden de algoritmos}: Cada versión de OpenSSH propone algoritmos en un orden específico
 
 \item \textbf{Algoritmos únicos}: Ciertos algoritmos solo están presentes en versiones específicas
-\end{itemize}
 \end{enumerate}
 
 \textbf{Método de identificación}:
@@ -645,8 +621,8 @@ Para identificar el cliente SSH que generó el tráfico mostrado en la Figura 1,
 3. Buscar paquete "Client: Protocol"
 4. Identificar string de versión del cliente
 5. Analizar paquete "Client: Key Exchange Init"
-6. Extraer algoritmos y calcular HASSH
-7. Consultar base de datos HASSH o comparar con capturas conocidas
+6. Extraer algoritmos y calcular la huella digital
+7. Consultar bases de datos de fingerprints o comparar con capturas conocidas
 \end{verbatim}
 
 \subsection{Replicación de tráfico al servidor (paso por paso)}
@@ -706,7 +682,7 @@ tshark -r replicated_traffic.pcap -Y ssh
 \begin{itemize}
     \item Comparar byte por byte el KEI packet
     \item Ajustar orden de algoritmos si es necesario
-    \item Verificar que el HASSH coincida exactamente
+    \item Verificar que la huella digital coincida exactamente
 \end{itemize}
 \end{enumerate}
 
@@ -1016,9 +992,9 @@ A través del análisis de las cuatro versiones de Ubuntu (16.10, 18.10, 20.10 y
 
 Existe un trade-off constante entre compatibilidad con sistemas legacy y seguridad. OpenSSH 9.0 (Ubuntu 22.10) prioriza la seguridad al eliminar algoritmos obsoletos, lo que puede causar incompatibilidades con clientes antiguos. Sin embargo, esta decisión es necesaria para mantener la seguridad del protocolo.
 
-\item \textbf{Fingerprinting con HASSH}:
+\item \textbf{Fingerprinting del cliente}:
 
-El método HASSH demuestra ser efectivo para identificar diferentes implementaciones y versiones de clientes SSH. Esto es valioso tanto para administradores de sistemas (identificar versiones vulnerables) como para analistas de seguridad (detectar herramientas maliciosas).
+El análisis de huellas digitales del intercambio inicial resulta efectivo para identificar diferentes implementaciones y versiones de clientes SSH. Esto es valioso tanto para administradores de sistemas (identificar versiones vulnerables) como para analistas de seguridad (detectar herramientas maliciosas).
 
 \item \textbf{Información expuesta en texto plano}:
 
