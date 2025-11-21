@@ -231,7 +231,7 @@ El servicio SSH se inicia automáticamente cuando el contenedor arranca mediante
 CMD ["/usr/sbin/sshd", "-D"]
 \end{verbatim}
 
-\subsection{Tráfico generado por C1, detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
+\subsection{Tráfico generado por C1}
 
 \textbf{Cliente}: Ubuntu 16.10 con OpenSSH 7.3p1
 
@@ -280,7 +280,7 @@ MAC algorithms:
 Huella digital calculada: [valor específico basado en estos algoritmos]
 \end{verbatim}
 
-\subsection{Tráfico generado por C2, detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
+\subsection{Tráfico generado por C2}
 
 \textbf{Cliente}: Ubuntu 18.10 con OpenSSH 7.7p1
 
@@ -321,7 +321,7 @@ MAC:
 
 \textbf{Diferencia con C1}: Se agregaron algoritmos DH group16 y group18, lo que incrementa ligeramente el tamaño del paquete.
 
-\subsection{Tráfico generado por C3, detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
+\subsection{Tráfico generado por C3}
 
 \textbf{Cliente}: Ubuntu 20.10 con OpenSSH 8.3p1
 
@@ -339,7 +339,7 @@ SSH-2.0-OpenSSH_8.3p1 Ubuntu-1ubuntu0.1
 
 \textbf{Tamaño del KEI}: Aproximadamente 1000-1200 bytes (ligeramente menor debido a eliminación de algoritmos)
 
-\subsection{Tráfico generado por C4 (iface lo), detallando tamaño paquetes del flujo y la huella digital respectiva (detallado)}
+\subsection{Tráfico generado por C4}
 
 \textbf{Cliente}: Ubuntu 22.10 con OpenSSH 9.0p1
 
@@ -366,7 +366,7 @@ SSH-2.0-OpenSSH_9.0p1 Ubuntu-1ubuntu1
 
 \textbf{Tamaño del KEI}: Aproximadamente 900-1100 bytes
 
-\subsection{Compara la huella digital obtenida con la base de datos para validar si el cliente corresponde al mismo}
+\subsection{Comparación de huellas digitales}
 
     \textbf{Huella digital} es un método de fingerprinting que identifica implementaciones SSH basándose en los algoritmos propuestos durante el Key Exchange.
 
@@ -414,7 +414,7 @@ Base de datos: OpenSSH 9.0 -> [hash_value_4] (MATCH)
 \item Puede identificar herramientas de hacking que usan librerías SSH modificadas
 \end{itemize}
 
-\subsection{Tipo de información contenida en cada uno de los paquetes generados en texto plano}
+\subsection{Información en texto plano}
 
 Durante el establecimiento de una conexión SSH, cierta información se transmite en texto plano antes de que se establezca el cifrado:
 
