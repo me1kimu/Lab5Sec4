@@ -702,7 +702,7 @@ tshark -r replicated_traffic.pcap -Y ssh
 
 \section{Desarrollo (Parte 3)}
 
-\subsection{Replicación del KEI con tamaño menor a 300 bytes (paso por paso)}
+\subsection{Replicación del KEI reducido}
 
 Para reducir el tamaño del Key Exchange Init del servidor a menos de 300 bytes:
 
@@ -794,7 +794,7 @@ Para llegar a < 300 bytes, limitar a:
 
 \item \textbf{Precauciones de seguridad}:
 
-\textcolor{red}{\textbf{ADVERTENCIA}}: Reducir drásticamente los algoritmos soportados puede:
+\textbf{ADVERTENCIA}: Reducir drásticamente los algoritmos soportados puede:
 \begin{itemize}
     \item Romper compatibilidad con clientes antiguos
     \item Reducir la seguridad si se eliminan algoritmos fuertes
@@ -864,7 +864,7 @@ OpenSSH implementa múltiples capas de seguridad para garantizar los principios 
 \item En el tráfico capturado, después del Key Exchange, todo el contenido está cifrado y aparece como datos binarios ilegibles.
 \end{itemize}
 
-\textbf{Cumplimiento}: \textcolor{green}{SÍ SE CUMPLE}. Todo el tráfico después del handshake está completamente cifrado.
+\textbf{Cumplimiento}: SÍ SE CUMPLE. Todo el tráfico después del handshake está completamente cifrado.
 
 \subsubsection{Integridad}
 
@@ -877,7 +877,7 @@ OpenSSH implementa múltiples capas de seguridad para garantizar los principios 
 \item Si un paquete es modificado, el MAC no coincidirá y el paquete será rechazado.
 \end{itemize}
 
-\textbf{Cumplimiento}: \textcolor{green}{SÍ SE CUMPLE}. Cada paquete incluye verificación de integridad mediante MAC.
+\textbf{Cumplimiento}: SÍ SE CUMPLE. Cada paquete incluye verificación de integridad mediante MAC.
 
 \subsubsection{Autenticidad}
 
@@ -896,7 +896,7 @@ OpenSSH implementa múltiples capas de seguridad para garantizar los principios 
 \item En el tráfico, el cliente verifica la firma digital del servidor usando la clave de host.
 \end{itemize}
 
-\textbf{Cumplimiento}: \textcolor{green}{SÍ SE CUMPLE}. Tanto el servidor como el cliente son autenticados durante la conexión.
+\textbf{Cumplimiento}: SÍ SE CUMPLE. Tanto el servidor como el cliente son autenticados durante la conexión.
 
 \subsubsection{No repudio}
 
@@ -909,7 +909,7 @@ OpenSSH implementa múltiples capas de seguridad para garantizar los principios 
 \item Sin embargo, SSH por sí solo NO proporciona no repudio fuerte a nivel de protocolo para cada acción individual dentro de una sesión establecida.
 \end{itemize}
 
-\textbf{Cumplimiento}: \textcolor{orange}{PARCIALMENTE}. SSH proporciona autenticación inicial con firmas digitales, pero no hay firma de cada comando individual ejecutado durante la sesión. Para no repudio completo se requieren mecanismos adicionales como auditoría detallada y registros firmados.
+\textbf{Cumplimiento}: PARCIALMENTE. SSH proporciona autenticación inicial con firmas digitales, pero no hay firma de cada comando individual ejecutado durante la sesión. Para no repudio completo se requieren mecanismos adicionales como auditoría detallada y registros firmados.
 
 \subsubsection{Disponibilidad}
 
@@ -922,7 +922,7 @@ OpenSSH implementa múltiples capas de seguridad para garantizar los principios 
 \item Sin embargo, SSH NO protege directamente contra ataques de denegación de servicio (DoS/DDoS).
 \end{itemize}
 
-\textbf{Cumplimiento}: \textcolor{red}{NO SE CUMPLE COMPLETAMENTE}. SSH como protocolo no garantiza disponibilidad ante ataques DoS. La disponibilidad debe ser manejada a nivel de infraestructura (firewalls, rate limiting, fail2ban, etc.).
+\textbf{Cumplimiento}: NO SE CUMPLE COMPLETAMENTE. SSH como protocolo no garantiza disponibilidad ante ataques DoS. La disponibilidad debe ser manejada a nivel de infraestructura (firewalls, rate limiting, fail2ban, etc.).
 
 \subsection{Identificación de que protocolos no se cumplen}
 
