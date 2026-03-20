@@ -11,15 +11,11 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Create SSH directory (idempotent in case it already exists)
-RUN mkdir -p /var/run/sshd
-
-# Create user "prueba" with password "prueba"
-RUN useradd -m -s /bin/bash prueba && \
-    echo "prueba:prueba" | chpasswd
-
-# Enable password authentication
-RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
+# Create SSH directory, user "prueba" and enable password authentication
+RUN mkdir -p /var/run/sshd && \
+    useradd -m -s /bin/bash prueba && \
+    echo "prueba:prueba" | chpasswd && \
+    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
     sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
 
 # Expose SSH port
